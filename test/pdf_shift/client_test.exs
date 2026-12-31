@@ -1,27 +1,21 @@
 defmodule PDFShift.ClientTest do
   use ExUnit.Case, async: true
 
-  import Mox, only: [verify_on_exit!: 1]
+  import Req.Test, only: [verify_on_exit!: 1]
 
   alias PDFShift.Client
 
   setup :verify_on_exit!
 
   setup do
-    bypass = Bypass.open()
-
-    config = %PDFShift.Config{
-      api_key: "test_api_key",
-      base_url: "http://localhost:#{bypass.port}"
-    }
-
-    {:ok, bypass: bypass, config: config}
+    {:ok, config: %PDFShift.Config{api_key: "test_api_key", base_url: "http://localhost"}}
   end
 
   describe "get/3" do
-    test "handles successful response", %{bypass: bypass, config: config} do
-      Bypass.expect(bypass, "GET", "/test-endpoint", fn conn ->
-        {:ok, body, conn} = Plug.Conn.read_body(conn)
+    test "handles successful response", %{config: config} do
+      Req.Test.expect(Client, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", "/test-endpoint"}
+        body = Req.Test.raw_body(conn)
         assert body == ""
 
         conn
@@ -37,8 +31,10 @@ defmodule PDFShift.ClientTest do
       assert response.body["data"] == "test"
     end
 
-    test "handles error response", %{bypass: bypass, config: config} do
-      Bypass.expect(bypass, "GET", "/test-endpoint", fn conn ->
+    test "handles error response", %{config: config} do
+      Req.Test.expect(Client, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", "/test-endpoint"}
+
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(401, Jason.encode!(%{success: false, error: "Invalid API key"}))
@@ -49,16 +45,20 @@ defmodule PDFShift.ClientTest do
     end
 
     test "handles network errors", %{config: config} do
+      Req.Test.expect(Client, &Req.Test.transport_error(&1, :nxdomain))
+
       assert {:error, %Req.TransportError{__exception__: true, reason: :nxdomain}} ==
                Client.get(
-                 %{config | base_url: "http://non-existent-domain:12345"},
+                 config,
                  "/test-endpoint",
                  retry: fn _attempt, _error -> false end
                )
     end
 
-    test "handles binary error body containing JSON", %{bypass: bypass, config: config} do
-      Bypass.expect(bypass, "GET", "/test-endpoint", fn conn ->
+    test "handles binary error body containing JSON", %{config: config} do
+      Req.Test.expect(Client, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", "/test-endpoint"}
+
         conn
         |> Plug.Conn.put_resp_content_type("text/plain")
         |> Plug.Conn.resp(422, ~s({"error":"Conversion failed"}))
@@ -68,8 +68,10 @@ defmodule PDFShift.ClientTest do
                Client.get(config, "/test-endpoint", retry: fn _attempt, _error -> false end)
     end
 
-    test "handles binary error body that is not JSON", %{bypass: bypass, config: config} do
-      Bypass.expect(bypass, "GET", "/test-endpoint", fn conn ->
+    test "handles binary error body that is not JSON", %{config: config} do
+      Req.Test.expect(Client, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", "/test-endpoint"}
+
         conn
         |> Plug.Conn.put_resp_content_type("text/plain")
         |> Plug.Conn.resp(503, "Service Unavailable")
@@ -79,14 +81,13 @@ defmodule PDFShift.ClientTest do
                Client.get(config, "/test-endpoint", retry: fn _attempt, _error -> false end)
     end
 
-    test "uses safe_transient retry strategy outside of test mode", %{
-      bypass: bypass,
-      config: config
-    } do
+    test "uses safe_transient retry strategy outside of test mode", %{config: config} do
       Application.delete_env(:pdf_shift, :test_mode)
       on_exit(fn -> Application.put_env(:pdf_shift, :test_mode, true) end)
 
-      Bypass.expect(bypass, "GET", "/test-endpoint", fn conn ->
+      Req.Test.expect(Client, fn conn ->
+        assert {conn.method, conn.request_path} == {"GET", "/test-endpoint"}
+
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(200, Jason.encode!(%{success: true}))
@@ -98,9 +99,10 @@ defmodule PDFShift.ClientTest do
   end
 
   describe "post/4" do
-    test "handles successful response", %{bypass: bypass, config: config} do
-      Bypass.expect(bypass, "POST", "/test-endpoint", fn conn ->
-        {:ok, body, conn} = Plug.Conn.read_body(conn)
+    test "handles successful response", %{config: config} do
+      Req.Test.expect(Client, fn conn ->
+        assert {conn.method, conn.request_path} == {"POST", "/test-endpoint"}
+        body = Req.Test.raw_body(conn)
         assert Jason.decode!(body) == %{"key" => "value"}
 
         conn
@@ -116,8 +118,10 @@ defmodule PDFShift.ClientTest do
       assert response.body["data"] == "test"
     end
 
-    test "handles error response", %{bypass: bypass, config: config} do
-      Bypass.expect(bypass, "POST", "/test-endpoint", fn conn ->
+    test "handles error response", %{config: config} do
+      Req.Test.expect(Client, fn conn ->
+        assert {conn.method, conn.request_path} == {"POST", "/test-endpoint"}
+
         conn
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.resp(401, Jason.encode!(%{success: false, error: "Invalid API key"}))
@@ -128,9 +132,11 @@ defmodule PDFShift.ClientTest do
     end
 
     test "handles network errors", %{config: config} do
+      Req.Test.expect(Client, &Req.Test.transport_error(&1, :nxdomain))
+
       assert {:error, %Req.TransportError{__exception__: true, reason: :nxdomain}} ==
                Client.post(
-                 %{config | base_url: "http://non-existent-domain:12345"},
+                 config,
                  "/test-endpoint",
                  %{},
                  retry: fn _attempt, _error -> false end
