@@ -47,7 +47,7 @@ PDFShift (public API)
 
 ## Testing
 
-Tests use **Mox** for unit tests (via `PDFShift.MockClient`) and **Bypass** for HTTP-level integration tests. Test setup in `test/test_helper.exs` configures the app to use `MockClient` and enables `test_mode` (disables Req retries).
+Tests use **Mox** for unit tests (via `PDFShift.MockClient`) and **`Req.Test`** for tests of `PDFShift.Client`. Test setup in `test/test_helper.exs` makes Req send every request to `Req.Test`, so no test reaches the network. It also configures the app to use `MockClient` and enables `test_mode` (disables Req retries).
 
 - `test/support/helper.ex` — shared fixtures: `test_config/0`, `sample_pdf_binary/0`, `success_convert_response/0`, etc.
 - `test/support/mocks.ex` — defines `PDFShift.MockClient` via `Mox.defmock/2`.
