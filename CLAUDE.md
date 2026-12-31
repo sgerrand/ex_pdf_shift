@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Run `bin/setup` to install system dependencies (via Homebrew) and register git hooks:
 
-- [actionlint](https://github.com/rhysd/actionlint) — GitHub Actions linter
+- [arbitre](https://github.com/jdx/arbitre) — GitHub Actions linter
 - [check-jsonschema](https://github.com/python-jsonschema/check-jsonschema) — validates workflow, Dependabot, and release-please configs
 - [lefthook](https://github.com/evilmartians/lefthook) — git hook manager
 - [mado](https://github.com/akiomik/mado) — Markdown linter
