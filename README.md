@@ -124,7 +124,7 @@ Run the setup script to install system dependencies and register git hooks:
 bin/setup
 ```
 
-This installs [actionlint](https://github.com/rhysd/actionlint), [check-jsonschema](https://github.com/python-jsonschema/check-jsonschema), [lefthook](https://github.com/evilmartians/lefthook), and [mado](https://github.com/akiomik/mado) via Homebrew, then registers the pre-commit hooks.
+This installs [arbitre](https://github.com/jdx/arbitre), [check-jsonschema](https://github.com/python-jsonschema/check-jsonschema), [lefthook](https://github.com/evilmartians/lefthook), and [mado](https://github.com/akiomik/mado) via Homebrew, then registers the pre-commit hooks.
 
 Then install Elixir dependencies:
 
