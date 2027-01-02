@@ -2,7 +2,7 @@ defmodule PDFShift.MixProject do
   use Mix.Project
 
   @source_url "https://github.com/sgerrand/ex_pdf_shift"
-  @version "0.2.7"
+  @version "0.2.8"
 
   def project do
     [

@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file. See [Keep
 a CHANGELOG](http://keepachangelog.com/) for how to update this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [0.2.8](https://github.com/sgerrand/ex_pdf_shift/compare/v0.2.7...v0.2.8) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** clear security advisories and audit packages in CI ([#99](https://github.com/sgerrand/ex_pdf_shift/issues/99)) ([883e5d8](https://github.com/sgerrand/ex_pdf_shift/commit/883e5d8af4effc8ae617bf77388a3b8d918b70f1))
+
 ## [0.2.7](https://github.com/sgerrand/ex_pdf_shift/compare/v0.2.6...v0.2.7) (2026-10-27)
 
 
